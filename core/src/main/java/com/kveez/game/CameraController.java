@@ -13,7 +13,7 @@ public class CameraController extends InputAdapter {
     private final OrthographicCamera camera;
     private final Viewport viewport;
 
-    private final float minZoom = 0.5f; // Приближение
+    private final float minZoom = 0.1f; // Приближение
     private final float maxZoom = 2.0f; // Отдаление
     private final float panSpeed = 800f; // Скорость панорамирования
     private final float edgePanThreshold = 20f; // Пиксели от края для скролла мышью
@@ -34,8 +34,8 @@ public class CameraController extends InputAdapter {
 
         //wasd camera control
         if (Gdx.input.isKeyPressed(Input.Keys.W)) moveY += 1;
-        if (Gdx.input.isKeyPressed(Input.Keys.A)) moveY -= 1;
-        if (Gdx.input.isKeyPressed(Input.Keys.S)) moveX -= 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.A)) moveX -= 1;
+        if (Gdx.input.isKeyPressed(Input.Keys.S)) moveY -= 1;
         if (Gdx.input.isKeyPressed(Input.Keys.D)) moveX += 1;
 
         int mouseX = Gdx.input.getX();

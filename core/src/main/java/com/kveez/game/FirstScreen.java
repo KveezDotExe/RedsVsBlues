@@ -8,6 +8,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Box2D;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
@@ -30,13 +31,14 @@ public class FirstScreen implements Screen {
 
     //camera
     private CameraController cameraController;
+    private final Matrix4 physicsMatrix = new Matrix4();
+
+    private final InputMultiplexer inputMultiplexer;
 
     public FirstScreen (Main game){
         this.game = game;
         Box2D.init();
-    }
-    @Override
-    public void show() {
+
         camera = new OrthographicCamera();
         viewport = new ExtendViewport(GameConfig.VIRTUAL_WIDTH,GameConfig.VIRTUAL_HEIGHT, camera);
         sr = new ShapeRenderer();
@@ -44,12 +46,28 @@ public class FirstScreen implements Screen {
         box2dDebug = new Box2DDebugRenderer();
         cameraController = new CameraController(camera, viewport, GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
         //Artemis ECS initialization
+
         WorldConfiguration config = new WorldConfiguration();
+        config.setSystem(new MovementSystem());
+        config.setSystem(new PhysicsSyncSystem());
         ecsWorld = new World(config);
+
+        //init factory
+
+        UnitFactory unitFactory = new UnitFactory(ecsWorld, physicsWorld);
+
+        //spawn test unit
+
+        unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2, GameConfig.VIRTUAL_HEIGHT/2);
+
         // InputMultiplexer: сначала UI (Stage), потом игровой мир
-        InputMultiplexer inputMultiplexer = new InputMultiplexer();
+        inputMultiplexer = new InputMultiplexer();
         // inputMultiplexer.addProcessor(uiStage); // Добавим, когда будет HUD
         inputMultiplexer.addProcessor(cameraController);
+    }
+    @Override
+    public void show() {
+
         Gdx.input.setInputProcessor(inputMultiplexer);
     }
 
@@ -77,14 +95,16 @@ public class FirstScreen implements Screen {
         // shapeRenderer.setProjectionMatrix(camera.combined);
 
         // 5. Дебаг-рендер физики (показывает коллайдеры)
-        box2dDebug.render(physicsWorld, camera.combined);
+        physicsMatrix.set(camera.combined);
+        physicsMatrix.scale(GameConfig.PIXEL_PER_METER, GameConfig.PIXEL_PER_METER, 1f);
+        box2dDebug.render(physicsWorld, physicsMatrix);
 
     }
 
     @Override
     public void resize(int width, int height) {
 
-        viewport.update(width, height, true);
+        viewport.update(width, height, false);
 
     }
 
