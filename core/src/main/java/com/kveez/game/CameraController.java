@@ -56,8 +56,8 @@ public class CameraController extends InputAdapter {
             moveX /= length;
             moveY /= length;
 
-            camera.position.x = moveX * panSpeed * delta * camera.zoom;
-            camera.position.y = moveY * panSpeed * delta * camera.zoom;
+            camera.position.x += moveX * panSpeed * delta * camera.zoom;
+            camera.position.y += moveY * panSpeed * delta * camera.zoom;
 
             camera.update();
 

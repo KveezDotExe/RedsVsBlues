@@ -17,20 +17,22 @@ public class UnitFactory {
         int entityId = ecsWorld.create();
 
 
-        //add components
-        ecsWorld.edit(entityId).create(PositionComponent.class).x =x;
-        ecsWorld.edit(entityId).getEntity().getComponent(PositionComponent.class).y = y;
+        // 2. PositionComponent: create() сразу возвращает экземпляр
+        PositionComponent pos = ecsWorld.edit(entityId).create(PositionComponent.class);
+        pos.x = x;
+        pos.y = y;
+
+        // 3. VelocityComponent: поля по умолчанию 0, поэтому просто создаем
         ecsWorld.edit(entityId).create(VelocityComponent.class);
 
-        //create a box2d body
+        // 4. Создаем тело в Box2D
         BodyDef bodyDef = new BodyDef();
         bodyDef.type = BodyDef.BodyType.DynamicBody;
         bodyDef.position.set(x / GameConfig.PIXEL_PER_METER, y / GameConfig.PIXEL_PER_METER);
         Body body = physicsWorld.createBody(bodyDef);
 
         PolygonShape shape = new PolygonShape();
-        shape.setAsBox(64f / GameConfig.PIXEL_PER_METER, 64f / GameConfig.PIXEL_PER_METER);
-
+        shape.setAsBox(16f / GameConfig.PIXEL_PER_METER, 16f / GameConfig.PIXEL_PER_METER);
         FixtureDef fixtureDef = new FixtureDef();
         fixtureDef.shape = shape;
         fixtureDef.density = 1f;
@@ -38,7 +40,9 @@ public class UnitFactory {
         body.createFixture(fixtureDef);
         shape.dispose();
 
-        ecsWorld.edit(entityId).create(PhysicsBodyComponent.class).body = body;
+        // 5. PhysicsBodyComponent: тоже через create()
+        PhysicsBodyComponent bodyComp = ecsWorld.edit(entityId).create(PhysicsBodyComponent.class);
+        bodyComp.body = body;
 
         return entityId;
     }
