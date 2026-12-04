@@ -1,7 +1,11 @@
 package com.kveez.game;
 
 import com.artemis.World;
+import com.artemis.WorldConfiguration;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
@@ -38,21 +42,50 @@ public class FirstScreen implements Screen {
         sr = new ShapeRenderer();
         physicsWorld = new com.badlogic.gdx.physics.box2d.World(new Vector2(0,0), true);
         box2dDebug = new Box2DDebugRenderer();
-        //
+        cameraController = new CameraController(camera, viewport, GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
+        //Artemis ECS initialization
+        WorldConfiguration config = new WorldConfiguration();
+        ecsWorld = new World(config);
+        // InputMultiplexer: сначала UI (Stage), потом игровой мир
+        InputMultiplexer inputMultiplexer = new InputMultiplexer();
+        // inputMultiplexer.addProcessor(uiStage); // Добавим, когда будет HUD
+        inputMultiplexer.addProcessor(cameraController);
+        Gdx.input.setInputProcessor(inputMultiplexer);
     }
 
     @Override
     public void render(float delta) {
-        // Draw your screen here. "delta" is the time since last render in seconds.
+
+        float clampedDelta = Math.min(delta, 1/30f);
+
+        cameraController.update(clampedDelta);
+        viewport.apply();
+
+        //update ECS logic
+        ecsWorld.setDelta(clampedDelta);
+        ecsWorld.process();
+
+        //box2d physics step
+        physicsWorld.step(1f/60f,6,2);
+
+        //screen cleaning
+        Gdx.gl.glClearColor(0.1f,0.1f,0.1f,1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        //render here coming soon...
+
+        // shapeRenderer.setProjectionMatrix(camera.combined);
+
+        // 5. Дебаг-рендер физики (показывает коллайдеры)
+        box2dDebug.render(physicsWorld, camera.combined);
+
     }
 
     @Override
     public void resize(int width, int height) {
-        // If the window is minimized on a desktop (LWJGL3) platform, width and height are 0, which causes problems.
-        // In that case, we don't resize anything, and wait for the window to be a normal size before updating.
-        if(width <= 0 || height <= 0) return;
 
-        // Resize your screen here. The parameters represent the new window size.
+        viewport.update(width, height, true);
+
     }
 
     @Override
@@ -72,6 +105,9 @@ public class FirstScreen implements Screen {
 
     @Override
     public void dispose() {
-        // Destroy screen's assets here.
+        sr.dispose();
+        physicsWorld.dispose();
+        box2dDebug.dispose();
+        ecsWorld.dispose();
     }
 }
