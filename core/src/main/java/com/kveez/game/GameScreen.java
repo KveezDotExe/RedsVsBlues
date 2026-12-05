@@ -18,6 +18,7 @@ import com.kveez.game.command.CommandQueue;
 import com.kveez.game.systems.MoveToSystem;
 import com.kveez.game.systems.MovementSystem;
 import com.kveez.game.systems.PhysicsSyncSystem;
+import com.kveez.game.systems.RotationSystem;
 
 /** First screen of the application. Displayed after the application is created. */
 public class GameScreen implements Screen {
@@ -59,6 +60,7 @@ public class GameScreen implements Screen {
         WorldConfiguration config = new WorldConfiguration();
         config.setSystem(new MoveToSystem());
         config.setSystem(new MovementSystem());
+        config.setSystem(new RotationSystem());
         config.setSystem(new PhysicsSyncSystem());
         ecsWorld = new World(config);
 
@@ -116,7 +118,7 @@ public class GameScreen implements Screen {
 
         // shapeRenderer.setProjectionMatrix(camera.combined);
 
-        // 5. Дебаг-рендер физики (показывает коллайдеры)
+       //debug
         physicsMatrix.set(camera.combined);
         physicsMatrix.scale(GameConfig.PIXEL_PER_METER, GameConfig.PIXEL_PER_METER, 1f);
         box2dDebug.render(physicsWorld, physicsMatrix);

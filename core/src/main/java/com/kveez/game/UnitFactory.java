@@ -1,10 +1,7 @@
 package com.kveez.game;
 
 import com.badlogic.gdx.physics.box2d.*;
-import com.kveez.game.components.PhysicsBodyComponent;
-import com.kveez.game.components.PositionComponent;
-import com.kveez.game.components.SelectableComponent;
-import com.kveez.game.components.VelocityComponent;
+import com.kveez.game.components.*;
 
 public class UnitFactory {
 
@@ -28,16 +25,20 @@ public class UnitFactory {
         //VelocityComponent
         ecsWorld.edit(entityId).create(VelocityComponent.class);
         ecsWorld.edit(entityId).create(SelectableComponent.class);
+        ecsWorld.edit(entityId).create(RotationComponent.class);
 
+        float radiusPixels = 16f;
+        float radiusMeters = radiusPixels/GameConfig.PIXEL_PER_METER;
 
         BodyDef bodyDef = new BodyDef();
         bodyDef.type = BodyDef.BodyType.DynamicBody;
+        bodyDef.fixedRotation = true;
         bodyDef.position.set(x / GameConfig.PIXEL_PER_METER, y / GameConfig.PIXEL_PER_METER);
         Body body = physicsWorld.createBody(bodyDef);
         body.setUserData(entityId);
 
-        PolygonShape shape = new PolygonShape();
-        shape.setAsBox(16f / GameConfig.PIXEL_PER_METER, 16f / GameConfig.PIXEL_PER_METER);
+        CircleShape shape = new CircleShape();
+        shape.setRadius(radiusMeters);
         FixtureDef fixtureDef = new FixtureDef();
         fixtureDef.shape = shape;
         fixtureDef.density = 1f;
@@ -45,10 +46,10 @@ public class UnitFactory {
 
         body.createFixture(fixtureDef);
         shape.dispose();
-
         //PhysicsBodyComponent:
         PhysicsBodyComponent bodyComp = ecsWorld.edit(entityId).create(PhysicsBodyComponent.class);
         bodyComp.body = body;
+        bodyComp.radius = radiusMeters;
 
         return entityId;
     }

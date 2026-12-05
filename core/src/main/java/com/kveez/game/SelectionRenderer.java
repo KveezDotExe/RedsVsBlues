@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.kveez.game.components.PhysicsBodyComponent;
+import com.kveez.game.components.RotationComponent;
 import com.kveez.game.components.SelectedComponent;
 
 
@@ -20,6 +21,7 @@ public class SelectionRenderer {
     private final Matrix4 physicsMatrix;
     private final World ecsWorld;
     private final ComponentMapper<PhysicsBodyComponent> mBody;
+    private ComponentMapper<RotationComponent> mRot;
 
     private final Matrix4 screenMatrix = new Matrix4();
 
@@ -30,6 +32,7 @@ public class SelectionRenderer {
         this.physicsMatrix = physicsMatrix;
         this.ecsWorld = ecsWorld;
         this.mBody = ecsWorld.getMapper(PhysicsBodyComponent.class);
+        this.mRot = ecsWorld.getMapper(RotationComponent.class);
     }
 
     public void updateScreenMatrix(int w, int h) {
@@ -47,13 +50,23 @@ public class SelectionRenderer {
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             shapeRenderer.setColor(Color.LIME);
             int[] data = selected.getData();
-            float half = 16f / GameConfig.PIXEL_PER_METER;
             for (int i = 0; i < selected.size(); i++) {
-                Body body = mBody.get(data[i]).body;
-                shapeRenderer.rect(
-                    body.getPosition().x - half,
-                    body.getPosition().y - half,
-                    half * 2, half * 2);
+                int id = data[i];
+                Body body = mBody.get(id).body;
+                float r = mBody.get(id).radius;
+                float cx = body.getPosition().x;
+                float cy = body.getPosition().y;
+
+                shapeRenderer.circle(cx,cy,16/GameConfig.PIXEL_PER_METER);
+
+                RotationComponent rot = mRot.get(id);
+
+                if (rot != null){
+                    float len = r * 1.6f;
+                    float ex = cx + (float) Math.cos(rot.angle) * len;
+                    float ey = cy + (float) Math.sin(rot.angle) * len;
+                    shapeRenderer.line(cx,cy,ex,ey);
+                }
             }
             shapeRenderer.end();
         }
