@@ -62,9 +62,9 @@ public class FirstScreen implements Screen {
 
         unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2, GameConfig.VIRTUAL_HEIGHT/2);
 
-        // InputMultiplexer: сначала UI (Stage), потом игровой мир
+
         inputMultiplexer = new InputMultiplexer();
-        // inputMultiplexer.addProcessor(uiStage); // Добавим, когда будет HUD
+        // inputMultiplexer.addProcessor(uiStage);
         inputMultiplexer.addProcessor(cameraController);
     }
     @Override

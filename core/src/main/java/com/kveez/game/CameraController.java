@@ -13,10 +13,10 @@ public class CameraController extends InputAdapter {
     private final OrthographicCamera camera;
     private final Viewport viewport;
 
-    private final float minZoom = 0.1f; // Приближение
-    private final float maxZoom = 2.0f; // Отдаление
-    private final float panSpeed = 800f; // Скорость панорамирования
-    private final float edgePanThreshold = 10f; // Пиксели от края для скролла мышью
+    private final float minZoom = 0.1f;
+    private final float maxZoom = 2.0f;
+    private final float panSpeed = 800f;
+    private final float edgePanThreshold = 10f;
 
 
     public CameraController(OrthographicCamera camera, Viewport viewport, float worldWidth, float worldHeight) {
@@ -46,7 +46,7 @@ public class CameraController extends InputAdapter {
         //edge moving
         if (mouseX < edgePanThreshold) moveX -= 1;
         if (mouseX > screenWidth - edgePanThreshold) moveX += 1;
-        if (mouseY < edgePanThreshold) moveY += 1; // Y инвертирован в LibGDX
+        if (mouseY < edgePanThreshold) moveY += 1;
         if (mouseY > screenHeight - edgePanThreshold) moveY -= 1;
 
         //normalizing vector

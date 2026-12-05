@@ -19,15 +19,15 @@ public class UnitFactory {
         int entityId = ecsWorld.create();
 
 
-        // 2. PositionComponent: create() сразу возвращает экземпляр
+        //PositionComponent
         PositionComponent pos = ecsWorld.edit(entityId).create(PositionComponent.class);
         pos.x = x;
         pos.y = y;
 
-        // 3. VelocityComponent: поля по умолчанию 0, поэтому просто создаем
+        //VelocityComponent
         ecsWorld.edit(entityId).create(VelocityComponent.class);
 
-        // 4. Создаем тело в Box2D
+
         BodyDef bodyDef = new BodyDef();
         bodyDef.type = BodyDef.BodyType.DynamicBody;
         bodyDef.position.set(x / GameConfig.PIXEL_PER_METER, y / GameConfig.PIXEL_PER_METER);
@@ -42,7 +42,7 @@ public class UnitFactory {
         body.createFixture(fixtureDef);
         shape.dispose();
 
-        // 5. PhysicsBodyComponent: тоже через create()
+        //PhysicsBodyComponent:
         PhysicsBodyComponent bodyComp = ecsWorld.edit(entityId).create(PhysicsBodyComponent.class);
         bodyComp.body = body;
 
