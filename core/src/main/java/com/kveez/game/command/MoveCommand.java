@@ -20,10 +20,10 @@ public class MoveCommand implements Command {
 
         int n = entityIds.length;
         if (n == 0) return;
-
+        //create a grid
         int cols = (int) Math.ceil(Math.sqrt(n));
         int rows = (n + cols - 1) / cols;
-        float spacing = 0.75f; //meters between units
+        float spacing = 1f; //meters between units
         for (int i = 0; i < n; i++) {
             int id = entityIds[i];
             if (!ecs.getEntityManager().isActive(id)) continue;

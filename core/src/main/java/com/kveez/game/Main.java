@@ -10,7 +10,7 @@ public class Main extends Game {
     @Override
     public void create() {
         assetManager = new AssetManager();
-        setScreen(new FirstScreen(this));
+        setScreen(new GameScreen(this));
     }
 
     @Override

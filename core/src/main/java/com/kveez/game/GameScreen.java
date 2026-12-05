@@ -14,15 +14,22 @@ import com.badlogic.gdx.physics.box2d.Box2D;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.kveez.game.command.CommandQueue;
+import com.kveez.game.systems.MoveToSystem;
 import com.kveez.game.systems.MovementSystem;
 import com.kveez.game.systems.PhysicsSyncSystem;
 
 /** First screen of the application. Displayed after the application is created. */
-public class FirstScreen implements Screen {
+public class GameScreen implements Screen {
     private final Main game;
     private OrthographicCamera camera;
     private Viewport viewport;
     private ShapeRenderer sr;
+
+    private CommandQueue commandQueue;
+    private SelectionManager selectionManager;
+    private SelectionInput selectionInput;
+    private SelectionRenderer selectionRenderer;
 
     //ECS
     private World ecsWorld;
@@ -37,7 +44,7 @@ public class FirstScreen implements Screen {
 
     private final InputMultiplexer inputMultiplexer;
 
-    public FirstScreen (Main game){
+    public GameScreen(Main game){
         this.game = game;
         Box2D.init();
 
@@ -50,9 +57,15 @@ public class FirstScreen implements Screen {
         //Artemis ECS initialization
 
         WorldConfiguration config = new WorldConfiguration();
+        config.setSystem(new MoveToSystem());
         config.setSystem(new MovementSystem());
         config.setSystem(new PhysicsSyncSystem());
         ecsWorld = new World(config);
+
+        commandQueue = new CommandQueue();
+        selectionManager = new SelectionManager(ecsWorld, physicsWorld);
+        selectionInput = new SelectionInput(selectionManager, viewport, camera, commandQueue);
+        selectionRenderer = new SelectionRenderer(sr, camera, physicsMatrix, ecsWorld);
 
         //init factory
 
@@ -61,10 +74,14 @@ public class FirstScreen implements Screen {
         //spawn test unit
 
         unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2, GameConfig.VIRTUAL_HEIGHT/2);
+        unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2 + 100, GameConfig.VIRTUAL_HEIGHT/2);
+        unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2 + 200, GameConfig.VIRTUAL_HEIGHT/2);
+        unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2 + 300, GameConfig.VIRTUAL_HEIGHT/2);
 
 
         inputMultiplexer = new InputMultiplexer();
         // inputMultiplexer.addProcessor(uiStage);
+        inputMultiplexer.addProcessor(selectionInput);
         inputMultiplexer.addProcessor(cameraController);
     }
     @Override
@@ -82,11 +99,14 @@ public class FirstScreen implements Screen {
         viewport.apply();
 
         //update ECS logic
+        commandQueue.process(ecsWorld);
         ecsWorld.setDelta(clampedDelta);
         ecsWorld.process();
 
         //box2d physics step
         physicsWorld.step(1f/60f,6,2);
+
+
 
         //screen cleaning
         Gdx.gl.glClearColor(0.1f,0.1f,0.1f,1);
@@ -100,6 +120,7 @@ public class FirstScreen implements Screen {
         physicsMatrix.set(camera.combined);
         physicsMatrix.scale(GameConfig.PIXEL_PER_METER, GameConfig.PIXEL_PER_METER, 1f);
         box2dDebug.render(physicsWorld, physicsMatrix);
+        selectionRenderer.render(selectionInput);
 
     }
 
@@ -107,6 +128,7 @@ public class FirstScreen implements Screen {
     public void resize(int width, int height) {
 
         viewport.update(width, height, false);
+        selectionRenderer.updateScreenMatrix(width, height);
 
     }
 

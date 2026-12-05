@@ -3,6 +3,7 @@ package com.kveez.game;
 import com.badlogic.gdx.physics.box2d.*;
 import com.kveez.game.components.PhysicsBodyComponent;
 import com.kveez.game.components.PositionComponent;
+import com.kveez.game.components.SelectableComponent;
 import com.kveez.game.components.VelocityComponent;
 
 public class UnitFactory {
@@ -26,12 +27,14 @@ public class UnitFactory {
 
         //VelocityComponent
         ecsWorld.edit(entityId).create(VelocityComponent.class);
+        ecsWorld.edit(entityId).create(SelectableComponent.class);
 
 
         BodyDef bodyDef = new BodyDef();
         bodyDef.type = BodyDef.BodyType.DynamicBody;
         bodyDef.position.set(x / GameConfig.PIXEL_PER_METER, y / GameConfig.PIXEL_PER_METER);
         Body body = physicsWorld.createBody(bodyDef);
+        body.setUserData(entityId);
 
         PolygonShape shape = new PolygonShape();
         shape.setAsBox(16f / GameConfig.PIXEL_PER_METER, 16f / GameConfig.PIXEL_PER_METER);
