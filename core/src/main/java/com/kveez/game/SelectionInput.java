@@ -65,17 +65,17 @@ public class SelectionInput extends InputAdapter {
         int dy = Math.abs(screenY - dragStartY);
 
         if (dx < CLICK_THRESHOLD_PX && dy < CLICK_THRESHOLD_PX) {
-            // Клик: один вектор, конвертация пиксели → метры
+
             screenToWorld(tmpA, screenX, screenY);
             selectionManager.selectAt(
                 tmpA.x / GameConfig.PIXEL_PER_METER,
                 tmpA.y / GameConfig.PIXEL_PER_METER);
         } else {
-            // Рамка: два РАЗНЫХ вектора
+
             screenToWorld(tmpA, dragStartX, dragStartY);
             screenToWorld(tmpB, screenX, screenY);
 
-            // Конвертация в метры ДО Math.min/max — так проще не запутаться
+
             float minX = Math.min(tmpA.x, tmpB.x) / GameConfig.PIXEL_PER_METER;
             float minY = Math.min(tmpA.y, tmpB.y) / GameConfig.PIXEL_PER_METER;
             float maxX = Math.max(tmpA.x, tmpB.x) / GameConfig.PIXEL_PER_METER;

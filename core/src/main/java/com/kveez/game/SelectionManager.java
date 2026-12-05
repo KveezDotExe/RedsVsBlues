@@ -42,6 +42,7 @@ public class SelectionManager {
 
     public void collectInAabb(float minX, float minY, float maxX, float maxY){
 
+        tmpBuffer.clear();
         physicsWorld.QueryAABB(collectCallback, minX, minY, maxX, maxY);
         Gdx.app.log("Selection", "AABB [" + minX + "," + minY + "]..[" + maxX + "," + maxY
                 + "] hits=" + tmpBuffer.size);
@@ -49,7 +50,7 @@ public class SelectionManager {
     }
 
     public void clearSelection(){
-
+        Gdx.app.log("Selection", "clearSelection, was=" + selected.size);
         for (int i = 0; i < selected.size; i++) {
             int id = selected.get(i);
             if (ecsWorld.getEntityManager().isActive(id) && mSelected.has(id)){
@@ -68,7 +69,7 @@ public class SelectionManager {
     public void selectAt(float wx, float wy){
 
         clearSelection();
-        float r = 0.5f;
+        float r = 0.001f;
         collectInAabb(wx -r, wy - r, wx + r, wy + r);
         commitSelection();
 

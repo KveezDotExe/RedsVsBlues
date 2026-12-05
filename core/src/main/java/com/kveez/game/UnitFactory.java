@@ -42,6 +42,7 @@ public class UnitFactory {
         fixtureDef.shape = shape;
         fixtureDef.density = 1f;
         fixtureDef.friction = 0.5f;
+
         body.createFixture(fixtureDef);
         shape.dispose();
 
