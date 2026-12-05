@@ -7,7 +7,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.kveez.game.GameConfig;
 import com.kveez.game.components.PhysicsBodyComponent;
-import com.kveez.game.components.PositionComponent;
 import com.kveez.game.components.VelocityComponent;
 
 public class MovementSystem extends IteratingSystem {
@@ -18,7 +17,7 @@ public class MovementSystem extends IteratingSystem {
     private final Vector2 tmpVec = new Vector2(); //dodging allocation in the loop
 
     public MovementSystem(){
-        super(Aspect.all(VelocityComponent.class, PositionComponent.class));
+        super(Aspect.all(VelocityComponent.class, PhysicsBodyComponent.class));;
     }
 
     @Override
