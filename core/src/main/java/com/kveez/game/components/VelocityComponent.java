@@ -1,4 +1,4 @@
-package com.kveez.game;
+package com.kveez.game.components;
 
 import com.artemis.Component;
 

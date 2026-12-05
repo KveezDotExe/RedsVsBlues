@@ -1,10 +1,13 @@
-package com.kveez.game;
+package com.kveez.game.systems;
 
 import com.artemis.Aspect;
 import com.artemis.ComponentMapper;
 import com.artemis.systems.IteratingSystem;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Body;
+import com.kveez.game.GameConfig;
+import com.kveez.game.components.PhysicsBodyComponent;
+import com.kveez.game.components.PositionComponent;
 
 public class PhysicsSyncSystem extends IteratingSystem {
 

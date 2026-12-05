@@ -1,7 +1,9 @@
 package com.kveez.game;
 
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.physics.box2d.*;
+import com.kveez.game.components.PhysicsBodyComponent;
+import com.kveez.game.components.PositionComponent;
+import com.kveez.game.components.VelocityComponent;
 
 public class UnitFactory {
 

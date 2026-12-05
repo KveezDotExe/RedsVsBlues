@@ -1,0 +1,85 @@
+package com.kveez.game;
+
+import com.artemis.ComponentMapper;
+import com.artemis.World;
+import com.badlogic.gdx.physics.box2d.Fixture;
+import com.badlogic.gdx.physics.box2d.QueryCallback;
+import com.badlogic.gdx.utils.IntArray;
+import com.kveez.game.components.SelectableComponent;
+import com.kveez.game.components.SelectedComponent;
+
+public class SelectionManager {
+
+   private final World ecsWorld;
+   private final com.badlogic.gdx.physics.box2d.World physicsWorld;
+   private final ComponentMapper<SelectableComponent> mSelectable;
+   private final ComponentMapper<SelectedComponent> mSelected;
+
+   private final IntArray selected = new IntArray();
+   private final IntArray tmpBuffer = new IntArray();
+
+   private final QueryCallback collectCallback;
+
+
+    public SelectionManager(World ecsWorld, com.badlogic.gdx.physics.box2d.World physicsWorld) {
+        this.ecsWorld = ecsWorld;
+        this.physicsWorld = physicsWorld;
+        this.mSelectable = ecsWorld.getMapper(SelectableComponent.class);
+        this.mSelected = ecsWorld.getMapper(SelectedComponent.class);
+        collectCallback = (Fixture fixture) -> {
+
+            Object ud = fixture.getBody().getUserData();
+            if(ud instanceof Integer){
+                int id = (Integer) ud;
+                if (mSelectable.has(id) && !tmpBuffer.contains(id)){
+                    tmpBuffer.add(id);
+                }
+            }
+            return true;
+        };
+    }
+
+    public void collectInAabb(float minX, float minY, float maxX, float maxY){
+
+        physicsWorld.QueryAABB(collectCallback, minX, minY, maxX, maxY);
+
+    }
+
+    public void clearSelection(){
+
+        for (int i = 0; i < selected.size; i++) {
+            int id = selected.get(i);
+            if (ecsWorld.getEntityManager().isActive(id) && mSelected.has(id)){
+                ecsWorld.edit(id).remove(SelectedComponent.class);
+            }
+        }
+        selected.clear();
+    }
+
+    public void selectInAabb(float minX, float minY, float maxX, float maxY){
+        clearSelection();
+        collectInAabb(minX, minY, maxX, maxY);
+        commitSelection();
+    }
+
+    public void selectAt(float wx, float wy){
+
+        clearSelection();
+        float r = 0.5f;
+        collectInAabb(wx -r, wy - r, wx + r, wy + r);
+        commitSelection();
+
+    }
+
+    public void commitSelection(){
+        for (int i = 0;  i < tmpBuffer.size; i++){
+            int id = tmpBuffer.get(i);
+            selected.add(id);
+            ecsWorld.edit(id).create(SelectedComponent.class);
+        }
+    }
+
+    public IntArray getSelected(){return selected;}
+    public int getSelectedCount(){return selected.size;}
+
+}

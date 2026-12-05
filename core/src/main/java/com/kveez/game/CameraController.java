@@ -16,7 +16,7 @@ public class CameraController extends InputAdapter {
     private final float minZoom = 0.1f; // Приближение
     private final float maxZoom = 2.0f; // Отдаление
     private final float panSpeed = 800f; // Скорость панорамирования
-    private final float edgePanThreshold = 20f; // Пиксели от края для скролла мышью
+    private final float edgePanThreshold = 10f; // Пиксели от края для скролла мышью
 
 
     public CameraController(OrthographicCamera camera, Viewport viewport, float worldWidth, float worldHeight) {

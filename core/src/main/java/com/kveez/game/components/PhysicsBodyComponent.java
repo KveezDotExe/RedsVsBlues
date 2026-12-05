@@ -1,4 +1,4 @@
-package com.kveez.game;
+package com.kveez.game.components;
 
 import com.artemis.Component;
 import com.badlogic.gdx.physics.box2d.Body;

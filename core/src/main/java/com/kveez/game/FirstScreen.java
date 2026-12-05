@@ -14,6 +14,8 @@ import com.badlogic.gdx.physics.box2d.Box2D;
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.kveez.game.systems.MovementSystem;
+import com.kveez.game.systems.PhysicsSyncSystem;
 
 /** First screen of the application. Displayed after the application is created. */
 public class FirstScreen implements Screen {
