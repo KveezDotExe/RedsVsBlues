@@ -7,7 +7,11 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.physics.box2d.Box2D;
@@ -32,6 +36,7 @@ public class GameScreen implements Screen {
     private SelectionInput selectionInput;
     private SelectionRenderer selectionRenderer;
 
+
     //ECS
     private World ecsWorld;
 
@@ -44,6 +49,10 @@ public class GameScreen implements Screen {
     private final Matrix4 physicsMatrix = new Matrix4();
 
     private final InputMultiplexer inputMultiplexer;
+
+    private TiledMap map;
+    private OrthogonalTiledMapRenderer mapRenderer;
+    private SpriteBatch spriteBatch;
 
     public GameScreen(Main game){
         this.game = game;
@@ -73,12 +82,18 @@ public class GameScreen implements Screen {
 
         UnitFactory unitFactory = new UnitFactory(ecsWorld, physicsWorld);
 
+        //map
+
+        map = game.assets.getMap();
+        mapRenderer = new OrthogonalTiledMapRenderer(map, 1f);
+        MapLoader mapLoader = new MapLoader(physicsWorld,map);
+        mapLoader.load();
+
         //spawn test unit
 
-        unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2, GameConfig.VIRTUAL_HEIGHT/2);
-        unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2 + 100, GameConfig.VIRTUAL_HEIGHT/2);
-        unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2 + 200, GameConfig.VIRTUAL_HEIGHT/2);
-        unitFactory.createUnit(GameConfig.VIRTUAL_WIDTH/2 + 300, GameConfig.VIRTUAL_HEIGHT/2);
+        unitFactory.createUnit(mapLoader.spawnX, mapLoader.spawnY);
+        camera.position.set(mapLoader.spawnX,mapLoader.spawnY, 0);
+
 
 
         inputMultiplexer = new InputMultiplexer();
@@ -115,6 +130,9 @@ public class GameScreen implements Screen {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         //render here coming soon...
+
+        mapRenderer.setView(camera);
+        mapRenderer.render();
 
         // shapeRenderer.setProjectionMatrix(camera.combined);
 
