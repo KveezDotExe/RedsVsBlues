@@ -19,10 +19,7 @@ import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.kveez.game.command.CommandQueue;
-import com.kveez.game.systems.MoveToSystem;
-import com.kveez.game.systems.MovementSystem;
-import com.kveez.game.systems.PhysicsSyncSystem;
-import com.kveez.game.systems.RotationSystem;
+import com.kveez.game.systems.*;
 
 /** First screen of the application. Displayed after the application is created. */
 public class GameScreen implements Screen {
@@ -35,6 +32,7 @@ public class GameScreen implements Screen {
     private SelectionManager selectionManager;
     private SelectionInput selectionInput;
     private SelectionRenderer selectionRenderer;
+    private SpriteRenderSystem spriteRenderSystem;
 
 
     //ECS
@@ -70,6 +68,8 @@ public class GameScreen implements Screen {
         config.setSystem(new MoveToSystem());
         config.setSystem(new MovementSystem());
         config.setSystem(new RotationSystem());
+        config.setSystem(new DirectionSystem());
+        config.setSystem(new AnimationSystem());
         config.setSystem(new PhysicsSyncSystem());
         ecsWorld = new World(config);
 
@@ -80,7 +80,7 @@ public class GameScreen implements Screen {
 
         //init factory
 
-        UnitFactory unitFactory = new UnitFactory(ecsWorld, physicsWorld);
+        UnitFactory unitFactory = new UnitFactory(ecsWorld, physicsWorld, game.assets);
 
         //map
 
@@ -89,9 +89,13 @@ public class GameScreen implements Screen {
         MapLoader mapLoader = new MapLoader(physicsWorld,map);
         mapLoader.load();
 
+        //render
+        spriteBatch = new SpriteBatch();
+        spriteRenderSystem = new SpriteRenderSystem(ecsWorld);
+
         //spawn test unit
 
-        unitFactory.createUnit(mapLoader.spawnX, mapLoader.spawnY);
+        int soldierId = unitFactory.createUnit(UnitType.SOLDIER, mapLoader.spawnX, mapLoader.spawnY);
         camera.position.set(mapLoader.spawnX,mapLoader.spawnY, 0);
 
 
@@ -133,6 +137,11 @@ public class GameScreen implements Screen {
 
         mapRenderer.setView(camera);
         mapRenderer.render();
+
+        spriteBatch.setProjectionMatrix(camera.combined);
+        spriteBatch.begin();
+        spriteRenderSystem.render(spriteBatch);
+        spriteBatch.end();
 
         // shapeRenderer.setProjectionMatrix(camera.combined);
 

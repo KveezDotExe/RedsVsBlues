@@ -26,7 +26,7 @@ public class MapLoader {
 
         map.getLayers().get("spawn").getObjects().forEach((mapObject)->{
 
-            spawnX = mapObject.getProperties().get("x", Float.class);
+            spawnX = mapObject.getProperties().get("x", Float.class); //don't divide by PPM now, because coordinates will be divided later in UnitFactory.
             spawnY = mapObject.getProperties().get("y", Float.class);
 
         });
