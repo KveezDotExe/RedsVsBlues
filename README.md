@@ -1,3 +1,5 @@
+Here, I’m creating a future skeleton for 2D games using the Java programming language and the ECS architecture.
+
 # RedsVSBlues
 
 A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
