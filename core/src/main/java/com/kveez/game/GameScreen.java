@@ -19,6 +19,9 @@ import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.kveez.game.command.CommandQueue;
+import com.kveez.game.faction.FactionService;
+import com.kveez.game.faction.Player;
+import com.kveez.game.faction.PlayerRegistry;
 import com.kveez.game.systems.*;
 
 /** First screen of the application. Displayed after the application is created. */
@@ -33,6 +36,11 @@ public class GameScreen implements Screen {
     private SelectionInput selectionInput;
     private SelectionRenderer selectionRenderer;
     private SpriteRenderSystem spriteRenderSystem;
+
+    private PlayerRegistry playerRegistry;
+    private FactionService factionService;
+
+    private int localPlayerId = 0;
 
 
     //ECS
@@ -62,6 +70,16 @@ public class GameScreen implements Screen {
         physicsWorld = new com.badlogic.gdx.physics.box2d.World(new Vector2(0,0), true);
         box2dDebug = new Box2DDebugRenderer();
         cameraController = new CameraController(camera, viewport, GameConfig.VIRTUAL_WIDTH, GameConfig.VIRTUAL_HEIGHT);
+
+        //player registration
+        playerRegistry = new PlayerRegistry();
+        playerRegistry.addPlayer(new Player(0,0,"Player", true)); //localPlayer
+        playerRegistry.addPlayer(new Player(100,100,"Neutral Hostile", false));
+        playerRegistry.addPlayer(new Player(101,101,"Neutral Passive", false));
+
+        playerRegistry.setRelation(0,100, Relation.ENEMY);
+        playerRegistry.setRelation(0,101,Relation.NEUTRAL);
+
         //Artemis ECS initialization
 
         WorldConfiguration config = new WorldConfiguration();
@@ -73,8 +91,12 @@ public class GameScreen implements Screen {
         config.setSystem(new PhysicsSyncSystem());
         ecsWorld = new World(config);
 
+        //Faction service
+        factionService = new FactionService(playerRegistry, ecsWorld);
+
+
         commandQueue = new CommandQueue();
-        selectionManager = new SelectionManager(ecsWorld, physicsWorld);
+        selectionManager = new SelectionManager(ecsWorld, physicsWorld, factionService, localPlayerId);
         selectionInput = new SelectionInput(selectionManager, viewport, camera, commandQueue);
         selectionRenderer = new SelectionRenderer(sr, camera, physicsMatrix, ecsWorld);
 
@@ -95,9 +117,9 @@ public class GameScreen implements Screen {
 
         //spawn test unit
 
-        unitFactory.createUnit(UnitType.SOLDIER, mapLoader.spawnX, mapLoader.spawnY);
-        unitFactory.createUnit(UnitType.WORKER, mapLoader.spawnX+36, mapLoader.spawnY);
-        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+72, mapLoader.spawnY);
+        unitFactory.createUnit(UnitType.SOLDIER, mapLoader.spawnX, mapLoader.spawnY, localPlayerId);
+        unitFactory.createUnit(UnitType.WORKER, mapLoader.spawnX+36, mapLoader.spawnY, 100);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+72, mapLoader.spawnY, 101);
         camera.position.set(mapLoader.spawnX,mapLoader.spawnY, 0);
 
 

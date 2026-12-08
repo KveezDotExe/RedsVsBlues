@@ -8,6 +8,7 @@ import com.badlogic.gdx.physics.box2d.QueryCallback;
 import com.badlogic.gdx.utils.IntArray;
 import com.kveez.game.components.SelectableComponent;
 import com.kveez.game.components.SelectedComponent;
+import com.kveez.game.faction.FactionService;
 
 public class SelectionManager {
 
@@ -21,18 +22,23 @@ public class SelectionManager {
 
    private final QueryCallback collectCallback;
 
+   private final FactionService faction;
+   private final int localPlayer;
 
-    public SelectionManager(World ecsWorld, com.badlogic.gdx.physics.box2d.World physicsWorld) {
+
+    public SelectionManager(World ecsWorld, com.badlogic.gdx.physics.box2d.World physicsWorld, FactionService faction, int localPlayerId) {
         this.ecsWorld = ecsWorld;
         this.physicsWorld = physicsWorld;
         this.mSelectable = ecsWorld.getMapper(SelectableComponent.class);
         this.mSelected = ecsWorld.getMapper(SelectedComponent.class);
+        this.faction = faction;
+        this.localPlayer = localPlayerId;
         collectCallback = (Fixture fixture) -> {
 
             Object ud = fixture.getBody().getUserData();
             if(ud instanceof Integer){
                 int id = (Integer) ud;
-                if (mSelectable.has(id) && !tmpBuffer.contains(id)){
+                if (mSelectable.has(id) && !tmpBuffer.contains(id) && faction.getOwner(id) == localPlayerId){
                     tmpBuffer.add(id);
                 }
             }

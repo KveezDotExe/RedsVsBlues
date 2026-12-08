@@ -25,6 +25,7 @@ public class SelectionRenderer {
 
     private final Matrix4 screenMatrix = new Matrix4();
 
+
     public SelectionRenderer(ShapeRenderer sr, OrthographicCamera camera,
                              Matrix4 physicsMatrix, World ecsWorld) {
         this.shapeRenderer = sr;

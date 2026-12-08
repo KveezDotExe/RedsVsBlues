@@ -58,15 +58,18 @@ public class UnitFactory {
         return entityId;
     }
 
-    public int createUnit(UnitType type, float x, float y){
+    public int createUnit(UnitType type, float x, float y, int playerId){
         int id = createUnit(x,y);
         AnimationComponent anim = ecsWorld.edit(id).create(AnimationComponent.class);
         Texture texture = assets.getManager().get(type.texturePath, Texture.class);
         UnitAnimationDescriptor desc = UnitAnimationLoader.loadDescriptor(type.jsonPath);
         anim.animations.putAll(UnitAnimationLoader.build(texture,desc));
         anim.currentKey = "idle";
+        ecsWorld.edit(id).create(OwnerComponent.class).playerId = playerId;
         ecsWorld.edit(id).create(DirectionComponent.class);
         return id;
     }
+
+
 
 }
