@@ -95,7 +95,9 @@ public class GameScreen implements Screen {
 
         //spawn test unit
 
-        int soldierId = unitFactory.createUnit(UnitType.SOLDIER, mapLoader.spawnX, mapLoader.spawnY);
+        unitFactory.createUnit(UnitType.SOLDIER, mapLoader.spawnX, mapLoader.spawnY);
+        unitFactory.createUnit(UnitType.WORKER, mapLoader.spawnX+36, mapLoader.spawnY);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+72, mapLoader.spawnY);
         camera.position.set(mapLoader.spawnX,mapLoader.spawnY, 0);
 
 

@@ -1,0 +1,14 @@
+{
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "animations": [
+    { "name": "idle_down",  "row": 0, "start": 0, "count": 2, "duration": 0.3, "loop": true },
+    { "name": "idle_up",    "row": 1, "start": 0, "count": 2, "duration": 0.3, "loop": true },
+    { "name": "idle_right", "row": 2, "start": 0, "count": 2, "duration": 0.3, "loop": true },
+    { "name": "idle_left",  "row": 3, "start": 0, "count": 2, "duration": 0.3, "loop": true },
+    { "name": "run_down",   "row": 0, "start": 1, "count": 4, "duration": 0.1, "loop": true },
+    { "name": "run_up",     "row": 1, "start": 1, "count": 4, "duration": 0.1, "loop": true },
+    { "name": "run_right",  "row": 2, "start": 1, "count": 4, "duration": 0.1, "loop": true },
+    { "name": "run_left",   "row": 3, "start": 1, "count": 4, "duration": 0.1, "loop": true }
+  ]
+}

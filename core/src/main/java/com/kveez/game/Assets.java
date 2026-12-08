@@ -3,7 +3,6 @@ package com.kveez.game;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 
@@ -37,7 +36,6 @@ public class Assets {
 
     public TiledMap getMap()    { return assetManager.get(MAP, TiledMap.class); }
 
-    //public TextureAtlas getUnitsAtlas(){ return assetManager.get(ATLAS_UNITS, TextureAtlas.class); }
 
     public AssetManager getManager()  { return assetManager; }
 
