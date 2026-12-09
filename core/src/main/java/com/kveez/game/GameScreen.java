@@ -82,23 +82,29 @@ public class GameScreen implements Screen {
 
         //Artemis ECS initialization
 
+        factionService = new FactionService(playerRegistry);
+
         WorldConfiguration config = new WorldConfiguration();
+        config.setSystem(new AggroSystem(physicsWorld, factionService));
         config.setSystem(new MoveToSystem());
+        config.setSystem(new AttackSystem(factionService));
         config.setSystem(new MovementSystem());
         config.setSystem(new RotationSystem());
         config.setSystem(new DirectionSystem());
         config.setSystem(new AnimationSystem());
         config.setSystem(new PhysicsSyncSystem());
+        config.setSystem(new DeathSystem(physicsWorld));
+
         ecsWorld = new World(config);
+        factionService.bindWorld(ecsWorld);
 
         //Faction service
-        factionService = new FactionService(playerRegistry, ecsWorld);
 
 
         commandQueue = new CommandQueue();
         selectionManager = new SelectionManager(ecsWorld, physicsWorld, factionService, localPlayerId);
-        selectionInput = new SelectionInput(selectionManager, viewport, camera, commandQueue);
-        selectionRenderer = new SelectionRenderer(sr, camera, physicsMatrix, ecsWorld);
+        selectionInput = new SelectionInput(selectionManager, viewport, camera, commandQueue, factionService);
+        selectionRenderer = new SelectionRenderer(sr,camera, physicsMatrix, ecsWorld);
 
         //init factory
 
@@ -118,8 +124,8 @@ public class GameScreen implements Screen {
         //spawn test unit
 
         unitFactory.createUnit(UnitType.SOLDIER, mapLoader.spawnX, mapLoader.spawnY, localPlayerId);
-        unitFactory.createUnit(UnitType.WORKER, mapLoader.spawnX+36, mapLoader.spawnY, 100);
-        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+72, mapLoader.spawnY, 101);
+        unitFactory.createUnit(UnitType.WORKER, mapLoader.spawnX+36, mapLoader.spawnY, 100, true);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+72, mapLoader.spawnY, 101, false);
         camera.position.set(mapLoader.spawnX,mapLoader.spawnY, 0);
 
 

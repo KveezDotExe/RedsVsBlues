@@ -1,5 +1,6 @@
 package com.kveez.game.faction;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.ObjectMap;
 import com.kveez.game.Relation;
 
@@ -14,8 +15,11 @@ public class PlayerRegistry {
     }
 
     public Player getPlayer(int id){
+
         Player p = players.get(id);
         if (p == null){
+            Gdx.app.error("PlayerRegistry", "Unknown player id: " + id
+                + " registered: " + players.keys().toArray());
             throw new IllegalArgumentException("Unknown player id: "+id);
         }
         return p;
@@ -45,7 +49,9 @@ public class PlayerRegistry {
     public Relation getPlayerRelation(int playerA, int playerB){
         if (playerA == playerB) return Relation.SELF;
         Player a = getPlayer(playerA);
+
         Player b = getPlayer(playerB);
+
         return getTeamRelation(a.teamId, b.teamId);
     }
 

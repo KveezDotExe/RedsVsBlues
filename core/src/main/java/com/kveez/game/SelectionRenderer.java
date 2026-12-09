@@ -17,17 +17,16 @@ import com.kveez.game.components.SelectedComponent;
 
 public class SelectionRenderer {
     private final ShapeRenderer shapeRenderer;
-    private final OrthographicCamera camera;
+
     private final Matrix4 physicsMatrix;
     private final World ecsWorld;
     private final ComponentMapper<PhysicsBodyComponent> mBody;
-    private ComponentMapper<RotationComponent> mRot;
-
+    private final ComponentMapper<RotationComponent> mRot;
+    private final OrthographicCamera camera;
     private final Matrix4 screenMatrix = new Matrix4();
 
 
-    public SelectionRenderer(ShapeRenderer sr, OrthographicCamera camera,
-                             Matrix4 physicsMatrix, World ecsWorld) {
+    public SelectionRenderer(ShapeRenderer sr, OrthographicCamera camera,Matrix4 physicsMatrix, World ecsWorld) {
         this.shapeRenderer = sr;
         this.camera = camera;
         this.physicsMatrix = physicsMatrix;
@@ -46,7 +45,7 @@ public class SelectionRenderer {
             .get(Aspect.all(SelectedComponent.class, PhysicsBodyComponent.class))
             .getEntities();
 
-        if (selected.size() > 0) {
+        if (!selected.isEmpty()) {
             shapeRenderer.setProjectionMatrix(physicsMatrix);
             shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
             shapeRenderer.setColor(Color.LIME);

@@ -5,5 +5,6 @@ public class GameConfig {
     public static final int VIRTUAL_WIDTH = 1920;
     public static final int VIRTUAL_HEIGHT = 1080;
     public static final float PIXEL_PER_METER = 32f;
+    public static final float UNIT_MOVE_SPEED_MPS = 3f;
 
 }

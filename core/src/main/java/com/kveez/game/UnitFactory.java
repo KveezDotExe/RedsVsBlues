@@ -1,6 +1,7 @@
 package com.kveez.game;
 
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.physics.box2d.*;
 import com.kveez.game.components.*;
@@ -59,13 +60,33 @@ public class UnitFactory {
     }
 
     public int createUnit(UnitType type, float x, float y, int playerId){
+        return createUnit(type,x,y,playerId, false);
+    }
+
+    public int createUnit(UnitType type, float x, float y, int playerId, boolean hasAggro){
         int id = createUnit(x,y);
         AnimationComponent anim = ecsWorld.edit(id).create(AnimationComponent.class);
+        HealthComponent hp = ecsWorld.edit(id).create(HealthComponent.class);
+        AttackComponent atck = ecsWorld.edit(id).create(AttackComponent.class);
+        OwnerComponent owner = ecsWorld.edit(id).create(OwnerComponent.class);
+        owner.playerId = playerId;
+        Gdx.app.log("Spawn", "entityId=" + id + " playerId=" + playerId + " type=" + type);
+
+
+        hp.current = hp.max = 100f;
+        atck.damage = 20f;
+        atck.attackRangeMeters = 1.2f;
+        atck.coolDownSeconds = 1f;
+
+        if (hasAggro){
+            AggroComponent aggro = ecsWorld.edit(id).create(AggroComponent.class);
+            aggro.aggroRadiusMeters = 3f;
+        }
+
         Texture texture = assets.getManager().get(type.texturePath, Texture.class);
         UnitAnimationDescriptor desc = UnitAnimationLoader.loadDescriptor(type.jsonPath);
         anim.animations.putAll(UnitAnimationLoader.build(texture,desc));
         anim.currentKey = "idle";
-        ecsWorld.edit(id).create(OwnerComponent.class).playerId = playerId;
         ecsWorld.edit(id).create(DirectionComponent.class);
         return id;
     }

@@ -2,6 +2,7 @@ package com.kveez.game.command;
 
 import com.artemis.ComponentMapper;
 import com.artemis.World;
+import com.kveez.game.components.AttackTargetComponent;
 import com.kveez.game.components.MoveToComponent;
 
 public class MoveCommand implements Command {
@@ -17,6 +18,7 @@ public class MoveCommand implements Command {
     @Override
     public void execute(World ecs) {
         ComponentMapper<MoveToComponent> mMoveTo = ecs.getMapper(MoveToComponent.class);
+        ComponentMapper<AttackTargetComponent> mTarget = ecs.getMapper(AttackTargetComponent.class);
 
         int n = entityIds.length;
         if (n == 0) return;
@@ -26,6 +28,9 @@ public class MoveCommand implements Command {
         float spacing = 2f; //meters between units
         for (int i = 0; i < n; i++) {
             int id = entityIds[i];
+            if (mTarget.has(id)){
+                ecs.edit(id).remove(AttackTargetComponent.class);
+            }
             if (!ecs.getEntityManager().isActive(id)) continue;
 
             int row = i / cols;

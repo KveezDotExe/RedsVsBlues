@@ -19,6 +19,8 @@ public class SelectionManager {
 
    private final IntArray selected = new IntArray();
    private final IntArray tmpBuffer = new IntArray();
+   private final IntArray tmpRaw = new IntArray();
+   private final QueryCallback rawPickerCallback;
 
    private final QueryCallback collectCallback;
 
@@ -40,6 +42,16 @@ public class SelectionManager {
                 int id = (Integer) ud;
                 if (mSelectable.has(id) && !tmpBuffer.contains(id) && faction.getOwner(id) == localPlayerId){
                     tmpBuffer.add(id);
+                }
+            }
+            return true;
+        };
+        this.rawPickerCallback = (Fixture fixture) ->{
+            Object ud = fixture.getBody().getUserData();
+            if (ud instanceof Integer){
+                int id = (Integer) ud;
+                if (!tmpRaw.contains(id)){
+                    tmpRaw.add(id);
                 }
             }
             return true;
@@ -79,6 +91,13 @@ public class SelectionManager {
         collectInAabb(wx -r, wy - r, wx + r, wy + r);
         commitSelection();
 
+    }
+
+    public int pickAnyEntityAt(float x, float y){
+        tmpRaw.clear();
+        float r = 0.5f;
+        physicsWorld.QueryAABB(rawPickerCallback, x - r, y - r, x + r, y + r);
+        return tmpRaw.size > 0 ? tmpRaw.get(0) : -1;
     }
 
     public void commitSelection(){

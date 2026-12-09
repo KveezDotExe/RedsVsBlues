@@ -5,8 +5,10 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.kveez.game.command.AttackCommand;
 import com.kveez.game.command.CommandQueue;
 import com.kveez.game.command.MoveCommand;
+import com.kveez.game.faction.FactionService;
 
 public class SelectionInput extends InputAdapter {
     private static final int CLICK_THRESHOLD_PX = 5;
@@ -23,12 +25,15 @@ public class SelectionInput extends InputAdapter {
     private final Vector3 tmpA = new Vector3();
     private final Vector3 tmpB = new Vector3();
 
+    private final FactionService faction;
+
     public SelectionInput(SelectionManager sm, Viewport viewport,
-                          OrthographicCamera camera, CommandQueue cq) {
+                          OrthographicCamera camera, CommandQueue cq, FactionService faction) {
         this.selectionManager = sm;
         this.viewport = viewport;
         this.camera = camera;
         this.commandQueue = cq;
+        this.faction = faction;
     }
 
     @Override
@@ -40,7 +45,7 @@ public class SelectionInput extends InputAdapter {
             return true;
         }
         if (button == Input.Buttons.RIGHT) {
-            issueMoveCommand(screenX, screenY);
+            issueRightClickCommand(screenX, screenY);
             return true;
         }
         return false;
@@ -94,14 +99,21 @@ public class SelectionInput extends InputAdapter {
         return out;
     }
 
-    private void issueMoveCommand(int sx, int sy) {
+    private void issueRightClickCommand(int sx, int sy) {
         if (selectionManager.getSelectedCount() == 0) return;
         screenToWorld(tmpA, sx, sy);
+        float mx = tmpA.x/GameConfig.PIXEL_PER_METER;
+        float my = tmpA.y/GameConfig.PIXEL_PER_METER;
         int[] ids = selectionManager.getSelected().toArray();
-        commandQueue.enqueue(new MoveCommand(
-            ids,
-            tmpA.x / GameConfig.PIXEL_PER_METER,
-            tmpA.y / GameConfig.PIXEL_PER_METER));
+
+        int targetId = selectionManager.pickAnyEntityAt(mx,my);
+
+        if (targetId >= 0 && faction.isHostileOrNeutral(ids[0], targetId)){
+            commandQueue.enqueue(new AttackCommand(ids, targetId));
+            return;
+        }
+
+        commandQueue.enqueue(new MoveCommand(ids, tmpA.x / GameConfig.PIXEL_PER_METER, tmpA.y / GameConfig.PIXEL_PER_METER));
     }
 
     public boolean isDragging() {

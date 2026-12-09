@@ -14,7 +14,7 @@ public class CameraController extends InputAdapter {
     private final Viewport viewport;
 
     private final float minZoom = 0.1f;
-    private final float maxZoom = 2.0f;
+    private final float maxZoom = 0.5f;
     private final float panSpeed = 800f;
     private final float edgePanThreshold = 10f;
 
@@ -22,7 +22,7 @@ public class CameraController extends InputAdapter {
     public CameraController(OrthographicCamera camera, Viewport viewport, float worldWidth, float worldHeight) {
         this.camera = camera;
         this.viewport = viewport;
-        camera.zoom = 1f;
+        camera.zoom = maxZoom;
         camera.position.set(worldWidth/2f, worldHeight/2f,0);
         camera.update();
     }

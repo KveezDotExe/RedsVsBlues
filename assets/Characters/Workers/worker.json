@@ -9,6 +9,10 @@
     { "name": "run_down",   "row": 0, "start": 1, "count": 4, "duration": 0.1, "loop": true },
     { "name": "run_up",     "row": 1, "start": 1, "count": 4, "duration": 0.1, "loop": true },
     { "name": "run_right",  "row": 2, "start": 1, "count": 4, "duration": 0.1, "loop": true },
-    { "name": "run_left",   "row": 3, "start": 1, "count": 4, "duration": 0.1, "loop": true }
+    { "name": "run_left",   "row": 3, "start": 1, "count": 4, "duration": 0.1, "loop": true },
+    { "name": "attack_down",   "row": 8, "start": 0, "count": 3, "duration": 0.1, "loop": false },
+    { "name": "attack_up",   "row": 9, "start": 0, "count": 3, "duration": 0.1, "loop": false },
+    { "name": "attack_right",   "row": 10, "start": 0, "count": 3, "duration": 0.1, "loop": false },
+    { "name": "attack_left",   "row": 11, "start": 0, "count": 3, "duration": 0.1, "loop": false }
   ]
 }
