@@ -36,25 +36,30 @@ public class AnimationSystem extends IteratingSystem {
         float rangeSq = 0f;
         float speedSq;
 
-        if (target != null) {
-            Body targetBody = mBody.get(target.targetEntityId).body;
-            dx = targetBody.getPosition().x - body.getPosition().x;
-            dy = targetBody.getPosition().y - body.getPosition().y;
-            distSq = dx*dx+dy*dy;
-            rangeSq = atk.attackRangeMeters * atk.attackRangeMeters;
-
-        }
-
-
 
         speedSq = vel.vx * vel.vx + vel.vy * vel.vy;
         String state = (speedSq > MIN_SPEED_SQ) ? "run" : "idle";
 
         String key = state + "_" + dir.current.name().toLowerCase();
 
-        if (vel.vx == 0 && vel.vy == 0 && atk.coolDownRemaining <= 0.2f && distSq <= rangeSq) {
-            key = "attack_" + dir.current.name().toLowerCase();
+        if (atk!=null && atk.triggered) {
+            atk.triggered = false;
+            String attackKey = "attack_" + dir.current.name().toLowerCase();
+            if (anim.animations.containsKey(attackKey)) {
+                anim.currentKey = attackKey;
+                anim.stateTime = 0f;
+                Gdx.app.log("im", "here");
+            }
 
+        }
+
+        if (anim.currentKey.startsWith("attack_")){
+            Animation<TextureRegion> attackAnim = anim.animations.get(anim.currentKey);
+            if (attackAnim != null && !attackAnim.isAnimationFinished(anim.stateTime)){
+                anim.stateTime += world.getDelta();
+                anim.currentFrame = attackAnim.getKeyFrame(anim.stateTime);
+                return;
+            }
         }
 
 

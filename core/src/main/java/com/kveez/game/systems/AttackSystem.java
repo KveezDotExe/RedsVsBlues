@@ -35,9 +35,9 @@ public class AttackSystem extends IteratingSystem {
 
         if (!world.getEntityManager().isActive(entityId)) return;
         if (target == null) return;
-        AttackComponent atk = mAttack.get(entityId);
+
         PhysicsBodyComponent bodyComp = mBody.get(entityId);
-        if (atk == null || bodyComp == null || vel == null) return;
+        if (atck == null || bodyComp == null || vel == null) return;
 
         int targetId = target.targetEntityId;
 
@@ -92,6 +92,7 @@ public class AttackSystem extends IteratingSystem {
             atck.coolDownRemaining -= world.getDelta();
 
             if (atck.coolDownRemaining <= 0){
+                atck.triggered = true;
                 targetHP.current -= atck.damage;
                 atck.coolDownRemaining = atck.coolDownSeconds;
             }
