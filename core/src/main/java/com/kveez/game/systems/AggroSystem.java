@@ -8,10 +8,7 @@ import com.badlogic.gdx.physics.box2d.Body;
 import com.badlogic.gdx.physics.box2d.Fixture;
 import com.badlogic.gdx.physics.box2d.QueryCallback;
 import com.badlogic.gdx.physics.box2d.World;
-import com.kveez.game.components.AggroComponent;
-import com.kveez.game.components.AttackTargetComponent;
-import com.kveez.game.components.OwnerComponent;
-import com.kveez.game.components.PhysicsBodyComponent;
+import com.kveez.game.components.*;
 import com.kveez.game.faction.FactionService;
 
 public class AggroSystem extends IteratingSystem {
@@ -20,6 +17,7 @@ public class AggroSystem extends IteratingSystem {
     private ComponentMapper<AttackTargetComponent> mTarget;
     private ComponentMapper<PhysicsBodyComponent> mBody;
     private ComponentMapper<OwnerComponent> mOwner;
+    private ComponentMapper<ProjectileComponent> mProj;
 
     private final World physicsWorld;
     private final FactionService factions;
@@ -40,6 +38,7 @@ public class AggroSystem extends IteratingSystem {
             Object ud = fixture.getBody().getUserData();
             if (!(ud instanceof Integer)) return true;
             int id = (Integer) ud;
+            if (mProj.has(id)) return true;
 
             if(id==currentAggressorId)return true;
             if (!factions.isHostileOrNeutral(currentAggressorId, id)) return true;

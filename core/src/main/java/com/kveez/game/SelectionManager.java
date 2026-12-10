@@ -87,7 +87,7 @@ public class SelectionManager {
     public void selectAt(float wx, float wy){
 
         clearSelection();
-        float r = 0.001f;
+        float r = 0f;
         collectInAabb(wx -r, wy - r, wx + r, wy + r);
         commitSelection();
 
@@ -95,7 +95,7 @@ public class SelectionManager {
 
     public int pickAnyEntityAt(float x, float y){
         tmpRaw.clear();
-        float r = 0.5f;
+        float r = 0f;
         physicsWorld.QueryAABB(rawPickerCallback, x - r, y - r, x + r, y + r);
         return tmpRaw.size > 0 ? tmpRaw.get(0) : -1;
     }

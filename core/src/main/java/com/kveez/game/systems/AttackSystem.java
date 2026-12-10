@@ -6,6 +6,7 @@ import com.artemis.systems.IteratingSystem;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.physics.box2d.Body;
 import com.kveez.game.GameConfig;
+import com.kveez.game.ProjectileFactory;
 import com.kveez.game.components.*;
 import com.kveez.game.faction.FactionService;
 
@@ -20,10 +21,12 @@ public class AttackSystem extends IteratingSystem {
     private ComponentMapper<DirectionComponent> mDir;
 
     private final FactionService factionService;
+    private final ProjectileFactory projectileFactory;
 
-    public AttackSystem(FactionService factionService) {
+    public AttackSystem(FactionService factionService, ProjectileFactory projectileFactory) {
         super(Aspect.all(AttackTargetComponent.class, HealthComponent.class, PhysicsBodyComponent.class, VelocityComponent.class));
         this.factionService = factionService;
+        this.projectileFactory = projectileFactory;
     }
 
     @Override
@@ -47,7 +50,7 @@ public class AttackSystem extends IteratingSystem {
             world.edit(entityId).remove(AttackTargetComponent.class);
             return;
         }
-        if (targetHP.dead || targetHP == null){
+        if (targetHP.isDead || targetHP == null){
             world.edit(targetId).remove(AttackTargetComponent.class);
             return;
         }
@@ -92,8 +95,14 @@ public class AttackSystem extends IteratingSystem {
             atck.coolDownRemaining -= world.getDelta();
 
             if (atck.coolDownRemaining <= 0){
+                if (atck.attackType != AttackComponent.AttackType.RANGED){
+                    targetHP.current -= atck.damage;
+                }else {
+                    int owner = factionService.getOwner(entityId);
+                    projectileFactory.spawn(body.getPosition().x * GameConfig.PIXEL_PER_METER, body.getPosition().y * GameConfig.PIXEL_PER_METER, targetId, targetBody.getPosition().x * GameConfig.PIXEL_PER_METER, targetBody.getPosition().y * GameConfig.PIXEL_PER_METER, atck.damage, owner, atck.projectileSpeedMps);
+                }
+
                 atck.triggered = true;
-                targetHP.current -= atck.damage;
                 atck.coolDownRemaining = atck.coolDownSeconds;
             }
 

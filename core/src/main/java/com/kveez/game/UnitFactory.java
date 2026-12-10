@@ -43,13 +43,14 @@ public class UnitFactory {
         body.setUserData(entityId);
 
         CircleShape shape = new CircleShape();
-        shape.setRadius(radiusMeters);
         FixtureDef fixtureDef = new FixtureDef();
+        shape.setRadius(radiusMeters);
         fixtureDef.shape = shape;
         fixtureDef.density = 1f;
         fixtureDef.friction = 0.5f;
-
+        fixtureDef.filter.categoryBits = GameConfig.CAT_UNIT;
         body.createFixture(fixtureDef);
+
         shape.dispose();
         //PhysicsBodyComponent:
         PhysicsBodyComponent bodyComp = ecsWorld.edit(entityId).create(PhysicsBodyComponent.class);
@@ -72,10 +73,13 @@ public class UnitFactory {
         owner.playerId = playerId;
         Gdx.app.log("Spawn", "entityId=" + id + " playerId=" + playerId + " type=" + type);
 
-
+        atck.attackType = type.attackType;
         hp.current = hp.max = 100f;
         atck.damage = 20f;
-        atck.attackRangeMeters = 1.2f;
+        atck.attackRangeMeters = 0.5f;
+        if (type.attackType == AttackComponent.AttackType.RANGED){
+            atck.attackRangeMeters = 10f;
+        }
         atck.coolDownSeconds = 1f;
 
         if (hasAggro){

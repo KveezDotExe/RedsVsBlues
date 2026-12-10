@@ -22,7 +22,11 @@ import com.kveez.game.command.CommandQueue;
 import com.kveez.game.faction.FactionService;
 import com.kveez.game.faction.Player;
 import com.kveez.game.faction.PlayerRegistry;
+import com.kveez.game.physics.ProjectileContactListener;
+import com.kveez.game.physics.ProjectileContactListener.HitEvent;
 import com.kveez.game.systems.*;
+
+import java.util.ArrayDeque;
 
 /** First screen of the application. Displayed after the application is created. */
 public class GameScreen implements Screen {
@@ -76,29 +80,47 @@ public class GameScreen implements Screen {
         playerRegistry.addPlayer(new Player(0,0,"Player", true)); //localPlayer
         playerRegistry.addPlayer(new Player(100,100,"Neutral Hostile", false));
         playerRegistry.addPlayer(new Player(101,101,"Neutral Passive", false));
+        playerRegistry.addPlayer(new Player(102,102,"Neutral Passive", false));
+        playerRegistry.addPlayer(new Player(103,103,"Neutral Passive", false));
+        playerRegistry.addPlayer(new Player(104,104,"Neutral Passive", false));
+        playerRegistry.addPlayer(new Player(105,105,"Neutral Passive", false));
+
 
         playerRegistry.setRelation(0,100, Relation.ENEMY);
-        playerRegistry.setRelation(0,101,Relation.NEUTRAL);
+        playerRegistry.setRelation(0, 105, Relation.ENEMY);
+        playerRegistry.setRelation(100,101,Relation.ENEMY);
+        playerRegistry.setRelation(101,102,Relation.ENEMY);
+        playerRegistry.setRelation(102,103,Relation.ENEMY);
+        playerRegistry.setRelation(103,104,Relation.ENEMY);
+        playerRegistry.setRelation(104,105,Relation.ENEMY);
 
         //Artemis ECS initialization
 
         factionService = new FactionService(playerRegistry);
+        ProjectileFactory projectileFactory = new ProjectileFactory(physicsWorld, game.assets);
+
+        ArrayDeque<HitEvent> hitQueue = new ArrayDeque<>();
 
         WorldConfiguration config = new WorldConfiguration();
         config.setSystem(new AggroSystem(physicsWorld, factionService));
         config.setSystem(new MoveToSystem());
-        config.setSystem(new AttackSystem(factionService));
+        config.setSystem(new AttackSystem(factionService, projectileFactory));
+        config.setSystem(new ProjectileSystem());
         config.setSystem(new MovementSystem());
         config.setSystem(new RotationSystem());
         config.setSystem(new DirectionSystem());
+        config.setSystem(new ProjectileHitSystem(hitQueue,factionService));
         config.setSystem(new AnimationSystem());
         config.setSystem(new PhysicsSyncSystem());
         config.setSystem(new DeathSystem(physicsWorld));
 
         ecsWorld = new World(config);
         factionService.bindWorld(ecsWorld);
+        projectileFactory.bindWorld(ecsWorld);
 
-        //Faction service
+        //contact listener
+        ProjectileContactListener listener = new ProjectileContactListener(ecsWorld, hitQueue);
+        physicsWorld.setContactListener(listener);
 
 
         commandQueue = new CommandQueue();
@@ -123,9 +145,8 @@ public class GameScreen implements Screen {
 
         //spawn test unit
 
-        unitFactory.createUnit(UnitType.SOLDIER, mapLoader.spawnX, mapLoader.spawnY, localPlayerId);
-        unitFactory.createUnit(UnitType.WORKER, mapLoader.spawnX+36, mapLoader.spawnY, 100, true);
-        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+72, mapLoader.spawnY, 101, false);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX, mapLoader.spawnY, localPlayerId);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+72, mapLoader.spawnY+180, 105, false);
         camera.position.set(mapLoader.spawnX,mapLoader.spawnY, 0);
 
 

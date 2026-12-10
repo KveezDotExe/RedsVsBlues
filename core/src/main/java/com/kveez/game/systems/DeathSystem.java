@@ -25,10 +25,10 @@ public class DeathSystem extends IteratingSystem {
     @Override
     protected void process(int entityId) {
         HealthComponent health = mHealth.get(entityId);
-        if (health.dead || health.current > 0){
+        if (health.isDead || health.current > 0){
             return;
         }
-        health.dead = true;
+        health.isDead = true;
 
         IntBag attackers = world.getAspectSubscriptionManager().get(Aspect.all(AttackTargetComponent.class)).getEntities();
 

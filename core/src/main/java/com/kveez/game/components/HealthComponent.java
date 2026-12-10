@@ -6,6 +6,6 @@ public class HealthComponent extends Component {
 
     public float current = 100f;
     public float max = 100f;
-    public boolean dead = false;
+    public boolean isDead = false;
 
 }

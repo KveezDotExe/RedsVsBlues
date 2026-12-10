@@ -48,7 +48,6 @@ public class AnimationSystem extends IteratingSystem {
             if (anim.animations.containsKey(attackKey)) {
                 anim.currentKey = attackKey;
                 anim.stateTime = 0f;
-                Gdx.app.log("im", "here");
             }
 
         }
