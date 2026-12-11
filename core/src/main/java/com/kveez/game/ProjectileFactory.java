@@ -2,8 +2,10 @@ package com.kveez.game;
 
 import com.artemis.ComponentMapper;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.physics.box2d.*;
 import com.kveez.game.components.*;
+import com.kveez.game.units.ProjectileType;
 
 public class ProjectileFactory {
 
@@ -20,7 +22,7 @@ public class ProjectileFactory {
         this.ecsWorld= ecsWorld;
     }
 
-    public int spawn(float fromX, float fromY, int targetEntityId, float targetX, float targetY, float damage, int sourcePlayerId, float speedMps){
+    public int spawn(ProjectileType type, float fromX, float fromY, int targetEntityId, float targetX, float targetY, float damage, int sourcePlayerId, float speedMps){
 
         if (ecsWorld == null){
             throw new IllegalArgumentException("the artemis World is not initialized");
@@ -34,6 +36,8 @@ public class ProjectileFactory {
 
         ecsWorld.edit(id).create(RotationComponent.class);
         ecsWorld.edit(id).create(OwnerComponent.class).playerId = sourcePlayerId;
+
+
 
         BodyDef bdef = new BodyDef();
         bdef.type = BodyDef.BodyType.KinematicBody;
@@ -61,6 +65,10 @@ public class ProjectileFactory {
         float dx = targetX - fromX;
         float dy = targetY - fromY;
         float len = (float) Math.sqrt(dx * dx + dy * dy);
+        if (len > 0.001f) {
+            fromX += (dx / len) * 12f;
+            fromY += (dy / len) * 12f;
+        }
 
         if (len > 0.001f){
             Gdx.app.log("dx", ""+dx);
@@ -70,6 +78,12 @@ public class ProjectileFactory {
             body.setLinearVelocity(vx / GameConfig.PIXEL_PER_METER, vy / GameConfig.PIXEL_PER_METER);
             System.out.println(body.getLinearVelocity());
         }
+
+        AnimationComponent anim = ecsWorld.edit(id).create(AnimationComponent.class);
+        Texture tex = assets.getManager().get(type.texturePath, Texture.class);
+        UnitAnimationDescriptor desc = UnitAnimationLoader.loadDescriptor(type.jsonPath);
+        anim.animations.putAll(UnitAnimationLoader.build(tex, desc));
+        anim.currentKey = "fly";
 
         ProjectileComponent proj = ecsWorld.edit(id).create(ProjectileComponent.class);
         proj.damage = damage;

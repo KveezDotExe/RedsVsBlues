@@ -9,6 +9,7 @@ import com.kveez.game.GameConfig;
 import com.kveez.game.ProjectileFactory;
 import com.kveez.game.components.*;
 import com.kveez.game.faction.FactionService;
+import com.kveez.game.units.ProjectileType;
 
 public class AttackSystem extends IteratingSystem {
 
@@ -99,7 +100,7 @@ public class AttackSystem extends IteratingSystem {
                     targetHP.current -= atck.damage;
                 }else {
                     int owner = factionService.getOwner(entityId);
-                    projectileFactory.spawn(body.getPosition().x * GameConfig.PIXEL_PER_METER, body.getPosition().y * GameConfig.PIXEL_PER_METER, targetId, targetBody.getPosition().x * GameConfig.PIXEL_PER_METER, targetBody.getPosition().y * GameConfig.PIXEL_PER_METER, atck.damage, owner, atck.projectileSpeedMps);
+                    projectileFactory.spawn(ProjectileType.ARROW,body.getPosition().x * GameConfig.PIXEL_PER_METER, body.getPosition().y * GameConfig.PIXEL_PER_METER, targetId, targetBody.getPosition().x * GameConfig.PIXEL_PER_METER, targetBody.getPosition().y * GameConfig.PIXEL_PER_METER, atck.damage, owner, atck.projectileSpeedMps);
                 }
 
                 atck.triggered = true;

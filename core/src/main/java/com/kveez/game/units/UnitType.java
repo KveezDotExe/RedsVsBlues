@@ -1,4 +1,4 @@
-package com.kveez.game;
+package com.kveez.game.units;
 
 import com.kveez.game.components.AttackComponent.AttackType;
 

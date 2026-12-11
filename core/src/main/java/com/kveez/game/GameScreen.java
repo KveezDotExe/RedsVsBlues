@@ -25,6 +25,7 @@ import com.kveez.game.faction.PlayerRegistry;
 import com.kveez.game.physics.ProjectileContactListener;
 import com.kveez.game.physics.ProjectileContactListener.HitEvent;
 import com.kveez.game.systems.*;
+import com.kveez.game.units.UnitType;
 
 import java.util.ArrayDeque;
 
@@ -109,6 +110,7 @@ public class GameScreen implements Screen {
         config.setSystem(new MovementSystem());
         config.setSystem(new RotationSystem());
         config.setSystem(new DirectionSystem());
+        config.setSystem(new ProjectileAnimationSystem());
         config.setSystem(new ProjectileHitSystem(hitQueue,factionService));
         config.setSystem(new AnimationSystem());
         config.setSystem(new PhysicsSyncSystem());
@@ -146,6 +148,11 @@ public class GameScreen implements Screen {
         //spawn test unit
 
         unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX, mapLoader.spawnY, localPlayerId);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+32, mapLoader.spawnY, localPlayerId);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+64, mapLoader.spawnY, localPlayerId);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+96, mapLoader.spawnY, localPlayerId);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+128, mapLoader.spawnY, localPlayerId);
+        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+140, mapLoader.spawnY, localPlayerId);
         unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+72, mapLoader.spawnY+180, 105, false);
         camera.position.set(mapLoader.spawnX,mapLoader.spawnY, 0);
 

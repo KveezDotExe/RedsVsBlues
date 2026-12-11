@@ -5,6 +5,8 @@ import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.kveez.game.units.ProjectileType;
+import com.kveez.game.units.UnitType;
 
 public class Assets {
 
@@ -18,7 +20,6 @@ public class Assets {
 
         assetManager = new AssetManager(new InternalFileHandleResolver());
         assetManager.setLoader(TiledMap.class, new TmxMapLoader(new InternalFileHandleResolver()));
-
     }
 
     public void loadMapAssets(){
@@ -26,11 +27,19 @@ public class Assets {
         for (UnitType type : UnitType.values()){
             assetManager.load(type.texturePath, Texture.class);
         }
+        for (ProjectileType type : ProjectileType.values()){
+            assetManager.load(type.texturePath, Texture.class);
+        }
         assetManager.finishLoading();
 
         for (UnitType type : UnitType.values()) {
             assetManager.get(type.texturePath, Texture.class).setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
         }
+
+        for (ProjectileType type : ProjectileType.values()) {
+            assetManager.get(type.texturePath, Texture.class).setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        }
+
 
     }
 

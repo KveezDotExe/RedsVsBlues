@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.physics.box2d.*;
 import com.kveez.game.components.*;
+import com.kveez.game.units.UnitType;
 
 public class UnitFactory {
 
@@ -81,10 +82,16 @@ public class UnitFactory {
             atck.attackRangeMeters = 10f;
         }
         atck.coolDownSeconds = 1f;
+        if (type == UnitType.BOWMAN){
+            atck.coolDownSeconds = 2f;
+        }
 
         if (hasAggro){
             AggroComponent aggro = ecsWorld.edit(id).create(AggroComponent.class);
             aggro.aggroRadiusMeters = 3f;
+        }
+        if (playerId > 104){
+            hp.current = hp.max = 3000f; //test unit for hitting
         }
 
         Texture texture = assets.getManager().get(type.texturePath, Texture.class);
