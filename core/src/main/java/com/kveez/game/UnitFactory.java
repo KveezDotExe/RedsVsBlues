@@ -78,6 +78,7 @@ public class UnitFactory {
         hp.current = hp.max = 100f;
         atck.damage = 20f;
         atck.attackRangeMeters = 0.5f;
+        atck.windUpSeconds = 0.2f;
         if (type.attackType == AttackComponent.AttackType.RANGED){
             atck.attackRangeMeters = 10f;
         }

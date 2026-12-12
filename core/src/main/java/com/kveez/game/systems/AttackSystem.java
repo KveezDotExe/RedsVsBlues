@@ -30,6 +30,50 @@ public class AttackSystem extends IteratingSystem {
         this.projectileFactory = projectileFactory;
     }
 
+    public void processWinUp(int entityId, AttackComponent atk){
+
+        if (!world.getEntityManager().isActive(atk.pendingFireId)){
+            cancelWinUp(atk);
+            return;
+        }
+        HealthComponent targetHp = mHealth.get(atk.pendingFireId);
+        if (targetHp == null || targetHp.isDead){
+            cancelWinUp(atk);
+            return;
+        }
+
+        VelocityComponent vel = mVel.get(entityId);
+        vel.vx = 0f;
+        vel.vy = 0f;
+
+        atk.windUpRemaining -= world.getDelta();
+
+        if (atk.windUpRemaining <= 0){
+            fire(entityId, atk, targetHp);
+            atk.pendingFire = false;
+            atk.windUpRemaining = atk.windUpSeconds;
+            atk.pendingFireId = -1;
+        }
+
+
+    }
+    public void cancelWinUp(AttackComponent atk){
+        atk.pendingFire = false;
+        atk.windUpRemaining = 0f;
+        atk.pendingFireId = -1;
+    }
+    public void fire(int entityId, AttackComponent atk, HealthComponent targetHp){
+        Body body = mBody.get(entityId).body;
+        Body targetBody = mBody.get(atk.pendingFireId).body;
+        if (atk.attackType != AttackComponent.AttackType.RANGED){
+            targetHp.current -= atk.damage;
+        }else {
+            int owner = factionService.getOwner(entityId);
+            projectileFactory.spawn(ProjectileType.ARROW,body.getPosition().x * GameConfig.PIXEL_PER_METER, body.getPosition().y * GameConfig.PIXEL_PER_METER, atk.pendingFireId, targetBody.getPosition().x * GameConfig.PIXEL_PER_METER, targetBody.getPosition().y * GameConfig.PIXEL_PER_METER, atk.damage, owner, atk.projectileSpeedMps);
+        }
+    }
+
+
     @Override
     protected void process(int entityId) {
         AttackTargetComponent target = mTarget.get(entityId);
@@ -42,6 +86,11 @@ public class AttackSystem extends IteratingSystem {
 
         PhysicsBodyComponent bodyComp = mBody.get(entityId);
         if (atck == null || bodyComp == null || vel == null) return;
+
+        if (atck.pendingFire){
+            processWinUp(entityId, atck);
+            return;
+        }
 
         int targetId = target.targetEntityId;
 
@@ -96,13 +145,9 @@ public class AttackSystem extends IteratingSystem {
             atck.coolDownRemaining -= world.getDelta();
 
             if (atck.coolDownRemaining <= 0){
-                if (atck.attackType != AttackComponent.AttackType.RANGED){
-                    targetHP.current -= atck.damage;
-                }else {
-                    int owner = factionService.getOwner(entityId);
-                    projectileFactory.spawn(ProjectileType.ARROW,body.getPosition().x * GameConfig.PIXEL_PER_METER, body.getPosition().y * GameConfig.PIXEL_PER_METER, targetId, targetBody.getPosition().x * GameConfig.PIXEL_PER_METER, targetBody.getPosition().y * GameConfig.PIXEL_PER_METER, atck.damage, owner, atck.projectileSpeedMps);
-                }
-
+                atck.pendingFire = true;
+                atck.pendingFireId = targetId;
+                atck.windUpRemaining = atck.windUpSeconds;
                 atck.triggered = true;
                 atck.coolDownRemaining = atck.coolDownSeconds;
             }

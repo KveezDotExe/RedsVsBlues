@@ -17,4 +17,9 @@ public class AttackComponent extends Component {
     public AttackType attackType = AttackType.MELEE;
     public float projectileSpeedMps = 8f;
 
+    public float windUpSeconds = 0.15f;
+    public float windUpRemaining = 0f;
+    public boolean pendingFire = false;
+    public int pendingFireId = -1;
+
 }
