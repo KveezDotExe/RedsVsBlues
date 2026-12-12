@@ -152,7 +152,8 @@ public class GameScreen implements Screen {
         unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+64, mapLoader.spawnY, localPlayerId);
         unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+96, mapLoader.spawnY, localPlayerId);
         unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+128, mapLoader.spawnY, localPlayerId);
-        unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+140, mapLoader.spawnY, localPlayerId);
+        unitFactory.createUnit(UnitType.WORKER, mapLoader.spawnX+140, mapLoader.spawnY, localPlayerId);
+        unitFactory.createUnit(UnitType.SOLDIER, mapLoader.spawnX+190, mapLoader.spawnY, localPlayerId);
         unitFactory.createUnit(UnitType.BOWMAN, mapLoader.spawnX+72, mapLoader.spawnY+180, 105, false);
         camera.position.set(mapLoader.spawnX,mapLoader.spawnY, 0);
 

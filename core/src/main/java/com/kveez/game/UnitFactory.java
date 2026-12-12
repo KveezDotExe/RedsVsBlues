@@ -78,13 +78,19 @@ public class UnitFactory {
         hp.current = hp.max = 100f;
         atck.damage = 20f;
         atck.attackRangeMeters = 0.5f;
-        atck.windUpSeconds = 0.2f;
+        //windUpSeconds depends on the duration of the animation frame
+        // Currently, the default value for any melee unit is 0.3f
+        //In any case, anyone who reads my comments is probably not stupid and will calculate windUpSeconds on their own
+        atck.windUpSeconds = 0.3f; //The first three frames represent the attack process, which lasts 0.3 seconds. The last frame is the attack
+        //atck.windUpSeconds = 0.3f is based on the duration of the soldier’s animation; this value is not suitable for a worker
+        //Later, I will add separate windUpSeconds values for each unit
         if (type.attackType == AttackComponent.AttackType.RANGED){
             atck.attackRangeMeters = 10f;
+            atck.windUpSeconds = 0.2f; // The duration of the archer’s shot preparation animation frame is 0.2 seconds, so windUpSeconds = 0.2
         }
         atck.coolDownSeconds = 1f;
         if (type == UnitType.BOWMAN){
-            atck.coolDownSeconds = 2f;
+            atck.coolDownSeconds = 0.1f;
         }
 
         if (hasAggro){
@@ -92,7 +98,7 @@ public class UnitFactory {
             aggro.aggroRadiusMeters = 3f;
         }
         if (playerId > 104){
-            hp.current = hp.max = 3000f; //test unit for hitting
+            hp.current = hp.max = 20; //test unit for hitting
         }
 
         Texture texture = assets.getManager().get(type.texturePath, Texture.class);
